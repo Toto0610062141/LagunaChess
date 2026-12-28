@@ -9,6 +9,8 @@
 #  Le noyau ajoute en fin de fichier leve ces limites en mode UCI.
 # ======================================================================
 
+import arret
+
 # ----------------------------------------------------------------------
 #  État d'un échiquier – TOM 1.6 / tomc 2.0.0
 # ----------------------------------------------------------------------
@@ -1626,6 +1628,7 @@ pure def amorti(h: Int, b: Int) -> Int:
 # singularité, 4 fenêtre nulle réduite, 5 fenêtre nulle, 6 fenêtre pleine.
 # ==============================================================================
 pub def chercher(rs: Reseau, p0: Pos, passe: Array[UInt], lim: Limites, tt0: Array[Array[Int]], mem0: Array[Array[Int]], gen: Int) -> Bilan:
+    arret.reinitialiser()
     let t0 = monotonic_ns()
     let t = rs.t
     let w = rs.w
@@ -1751,6 +1754,8 @@ pub def chercher(rs: Reseau, p0: Pos, passe: Array[UInt], lim: Limites, tt0: Arr
                     noeuds = noeuds + 1
                     if noeuds % 1024 == 0:
                         if monotonic_ns() - t0 >= dur:
+                            fini = true
+                        if arret.stop_demande():
                             fini = true
                     if lim.noeuds >= 0 and noeuds >= lim.noeuds:
                         fini = true
@@ -2512,6 +2517,10 @@ def lire_fen(t: Array[UInt], m: Array[String], d: Int) -> Option[Pos]:
     return Some(depuis_plans(t, a, b, c, w, camp, roq, ep, demi))
 
 def boucle_uci(rs: Reseau) -> Int:
+    # Le fil lecteur du canal d'arrêt prend l'entrée standard (mode UCI
+    # seulement ; le programme d'origine, mode batterie, lit le clavier
+    # directement comme avant).
+    arret.installer()
     let t = rs.t
     let depart = mots("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1")
     let vide = Pos(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0)
@@ -2524,10 +2533,10 @@ def boucle_uci(rs: Reseau) -> Int:
     let mut gen = 0
     let mut encore = true
     while encore:
-        match stdin_read_line():
-            Err(_):
+        match arret.lire_ligne():
+            None:
                 encore = false
-            Ok(l):
+            Some(l):
                 let m = mots(l)
                 let mut cmd = ""
                 if array_len[String](m) > 0:

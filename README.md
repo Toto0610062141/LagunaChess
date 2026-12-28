@@ -21,7 +21,15 @@ Stockfish). Le fichier doit se trouver dans le dossier courant au lancement
 
 ## Construire
 
-    tomc build lagunachess.tom -o LagunaChess
+    tomc build lagunachess.tom --link arret.c -o LagunaChess
+
+Le compagnon `arret.c` (lié par `--link`, module TOM `arret.tom`) fournit
+le canal d'arrêt UCI : un fil lecteur prend l'entrée standard, et la
+recherche s'interrompt dès qu'un `stop` arrive (quelques millisecondes),
+au lieu d'attendre la fin de son budget. Pour Android (arm64, statique
+musl, réseau embarqué) :
+
+    sh android/construire-android.sh <tomc> <sysroot-musl-arm64>
 
 Le moteur répond alors en UCI : `id name LagunaChess`.
 
