@@ -43,4 +43,9 @@ le voisinage des 3 000 Elo dans ces conditions.
 - Android arm64 (binaire statique musl dans les releases, pour DroidFish :
   copier le fichier dans `DroidFish/uci` et le choisir comme moteur)
 
+## Licence
+
+GNU GPL v3 — voir `LICENSE`, et `NOTICE.md` pour la provenance détaillée de
+chaque composant (moteur d'origine, noyau, réseau et ses données).
+
 Auteur : Thomas. Le langage TOM : https://github.com/Toto0610062141/TOM
